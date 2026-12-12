@@ -1,0 +1,77 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+import os
+
+# Load Dataset
+folder = os.path.dirname(os.path.abspath(__file__))
+file_path = os.path.join(folder, "Unemployment in India.csv")
+
+if not os.path.exists(file_path):
+    print("CSV file not found!")
+    exit()
+
+df = pd.read_csv(file_path)
+
+print("Dataset Loaded Successfully!")
+print(df.head())
+
+# Clean Data
+df.columns = df.columns.str.strip()
+df = df.dropna()
+
+# Create Charts Folder
+charts_folder = os.path.join(folder, "charts")
+os.makedirs(charts_folder, exist_ok=True)
+
+# Convert Date
+df["Date"] = pd.to_datetime(
+    df["Date"].astype(str).str.strip(),
+    dayfirst=True,
+    errors="coerce"
+)
+
+df = df.dropna(subset=["Date"])
+
+# 1. Unemployment Trend
+monthly = df.groupby("Date")[
+    "Estimated Unemployment Rate (%)"
+].mean()
+
+plt.figure(figsize=(10, 5))
+monthly.plot(marker="o")
+plt.title("Unemployment Rate in India")
+plt.xlabel("Date")
+plt.ylabel("Unemployment Rate (%)")
+plt.xticks(rotation=45)
+plt.tight_layout()
+plt.savefig(os.path.join(charts_folder, "unemployment_trend.png"))
+plt.show()
+
+# 2. State-wise Analysis
+region = df.groupby("Region")[
+    "Estimated Unemployment Rate (%)"
+].mean().sort_values()
+
+plt.figure(figsize=(12, 6))
+region.plot(kind="barh")
+plt.title("State-wise Unemployment Rate")
+plt.xlabel("Unemployment Rate (%)")
+plt.tight_layout()
+plt.savefig(os.path.join(charts_folder, "state_analysis.png"))
+plt.show()
+
+# 3. Urban vs Rural Analysis
+area = df.groupby("Area")[
+    "Estimated Unemployment Rate (%)"
+].mean()
+
+plt.figure(figsize=(7, 5))
+area.plot(kind="bar")
+plt.title("Urban vs Rural Unemployment")
+plt.ylabel("Unemployment Rate (%)")
+plt.tight_layout()
+plt.savefig(os.path.join(charts_folder, "urban_rural.png"))
+plt.show()
+
+print("Project Completed Successfully!")
+print("Charts saved in charts folder.")
